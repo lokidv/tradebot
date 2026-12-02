@@ -33,3 +33,5 @@ bot/data/research/decision_scorecard.json
 bot/data/carry_ledger.jsonl
 bot/data/signal_v3_forward.json
 bot/data/signal_v3_judgement.jsonl
+bot/data/breakout_forward.json
+bot/data/breakout_judgement.jsonl

@@ -41,6 +41,7 @@ import trend_exec
 import carry
 import momentum
 import signal_v3
+import breakout
 import watchlist
 import kucoin_desk
 import notify
@@ -721,6 +722,8 @@ def _startup():
     threading.Thread(target=_decision_loop, name="decision-ledger", daemon=True).start()
     # سیگنالِ v3 (فقط 4h و 1d): کارنامهٔ رو-به-جلو و ترمز، با بسته‌شدنِ هر کندل از نو
     threading.Thread(target=_signals_loop, name="signals-v3", daemon=True).start()
+    # شکستِ روند v1: کندلِ ۵ دقیقه از T0 یک‌بار پر می‌شود و بعد فقط دنباله‌اش؛ نخِ جدا تا v3 را معطل نکند
+    threading.Thread(target=_breakout_loop, name="breakout-v1", daemon=True).start()
     autotrader.init(overview, DRIFT_CAP, get_analysis, health_fn=health)   # 🤖 ربات معامله‌گر خودکار
     autotrader.start()
 
@@ -861,6 +864,21 @@ def signals_view(force: bool = False):
     except Exception as e:  # noqa: BLE001
         log.exc("signals endpoint")
         raise HTTPException(503, f"کارنامهٔ سیگنال‌ها ساخته نشد: {e}")
+
+
+@app.get("/api/breakout")
+def breakout_view(force: bool = False):
+    """شکستِ روند v1 (prereg_breakout_v1.json): سفارشِ شرطیِ امروزِ هر ارز (ماشه، حدضرر، خروجِ زمانی)، معامله‌های باز،
+    کارنامهٔ رو-به-جلو از ۲۰۲۶-۰۹-۰۱ و ترمز. در حالِ آزمون است، نه اثبات‌شده.
+
+    ``actionable`` فقط وقتی درست است که کارنامه کامل و تازه باشد. این endpoint هیچ مجوزی نمی‌دهد و به gates.json و
+    ربات دست نمی‌زند.
+    """
+    try:
+        return breakout.view(force=force)
+    except Exception as e:  # noqa: BLE001
+        log.exc("breakout endpoint")
+        raise HTTPException(503, f"کارنامهٔ شکستِ روند ساخته نشد: {e}")
 
 
 @app.get("/api/kucoin/hours")
@@ -1608,6 +1626,22 @@ def _signals_loop():
     time.sleep(DECISION_WARM_DELAY)
     while True:
         _signals_tick()
+        time.sleep(SIGNALS_POLL)
+
+
+def _breakout_tick():
+    """یک دورِ پس‌زمینهٔ «شکستِ روند»: ساختِ واقعی فقط وقتی کندلِ ۵ دقیقهٔ تازه‌ای بسته شده."""
+    try:
+        return len(breakout.snapshot().get("signals") or [])
+    except Exception:  # noqa: BLE001
+        log.exc("breakout snapshot")
+        return None
+
+
+def _breakout_loop():
+    time.sleep(DECISION_WARM_DELAY)
+    while True:
+        _breakout_tick()
         time.sleep(SIGNALS_POLL)
 
 

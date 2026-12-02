@@ -471,6 +471,15 @@
 
   <!-- ═══ صفحهٔ بازار ═══ -->
   <section class="page on" id="page-market">
+  <!-- ═══ شکستِ روند: سفارشِ شرطیِ هر روز برای هر ارز، در حالِ آزمون (prereg_breakout_v1.json) ═══ -->
+  <section class="dm" id="bkWrap" aria-label="شکستِ روند">
+    <div class="dm-head">
+      <h2>🚀 شکستِ روند <small class="posmeta">سفارشِ شرطیِ امروز · ماشه، حدضرر، خروجِ زمانی و حجم</small></h2>
+      <span class="dm-meta" id="bkMeta"></span>
+    </div>
+    <div id="bkBody"><div class="dm-state">در حالِ ساختنِ کارنامهٔ شکستِ روند… <small>(بارِ اول تا یک دقیقه)</small></div></div>
+  </section>
+
   <!-- ═══ سیگنال‌ها: فقط ۴ ساعته و روزانه، با برنامهٔ کاملِ معامله و کارنامهٔ رو-به-جلو (prereg_signal_v3.json) ═══ -->
   <section class="dm" id="sgWrap" aria-label="سیگنال‌ها">
     <div class="dm-head">
@@ -2640,10 +2649,27 @@ function renderSignals(){
   setSL("sgMeta", `به‌روزرسانی: ${tsFa(S.built_at, true)}${S.refreshing ? " · کندلِ تازه‌ای بسته شد؛ در حالِ ساختِ دوباره…" : ""}`);
   sgSizeAll();
 }
+function sizeResultHtml(d, risk){                     // پاسخِ /api/signals/size → متنِ حجم (هر دو پنل)
+  if(d.too_small){
+    const m = d.min || {};
+    return `<b class="v-pos">با این موجودی و ریسک، حجم به یک قرارداد هم نمی‌رسد.</b> کوچک‌ترین معاملهٔ ممکن ${faN(m.contracts)} قرارداد (حدودِ <span class="num">${fmt(m.notional,0)}$</span>) است ` +
+           `که با خوردنِ حدضرر <b class="dn num">−${fmt(m.loss_at_stop,2)}$</b> یعنی <b>${faN(m.loss_at_stop_pct,2)}٪</b> موجودی را می‌برد، نه ${faN(risk,2)}٪.`;
+  }
+  return `<div class="kv"><span>حجم</span><b>${faN(d.contracts)} قرارداد <small class="mid">(حدودِ <span class="num">${fmt(d.notional,0)}$</span>)</small></b></div>
+          <div class="kv"><span>اهرمِ لازم</span><b><span class="num">${fmt(d.leverage,0)}x</span> <small class="mid">(مارجین <span class="num">${fmt(d.margin,1)}$</span>)</small></b></div>
+          <div class="kv"><span>اگر حدضرر بخورد</span><b><span class="num dn">−${fmt(d.loss_at_stop,2)}$</span> <small class="mid">(${faN(d.loss_at_stop_pct,2)}٪ موجودی)</small></b></div>
+          ${d.liq_before_stop ? `<div class="dd-warn">⛔ با این اهرم قیمتِ لیکوئید پیش از حدضرر می‌رسد. اهرم را کم کنید.</div>` : ""}`;
+}
+function sizeMirror(fromBal, fromRisk, toBal, toRisk, again){   // دو پنل یک موجودی و یک ریسک دارند
+  const a = $(fromBal), b = $(fromRisk), c = $(toBal), d = $(toRisk);
+  if(!a || !b || !c || !d || (c.value === a.value && d.value === b.value)) return;
+  c.value = a.value; d.value = b.value; again();
+}
 async function sgSizeAll(){
   const seq = ++SG_SEQ;
   const bal = parseFloat(($("#sgBal")||{}).value), risk = parseFloat(($("#sgRisk")||{}).value);
   try{ localStorage.dBal = isFinite(bal) ? String(bal) : ""; if(isFinite(risk)) localStorage.dRisk = String(risk); }catch(e){}
+  sizeMirror("#sgBal", "#sgRisk", "#bkBal", "#bkRisk", () => bkSizeAll());
   const outs = Array.from(document.querySelectorAll('[id^="sgSize"]'));
   if(!(bal > 0) || !(risk > 0)){
     outs.forEach(o => { o.innerHTML = `برای حجم، موجودی و ریسک را بالا وارد کنید.`; });
@@ -2656,21 +2682,178 @@ async function sgSizeAll(){
         body: JSON.stringify({sym: o.dataset.sym, balance: bal, risk_pct: risk, entry: Number(o.dataset.entry), stop: Number(o.dataset.sl)})});
       if(seq !== SG_SEQ) return;                         // ورودی عوض شد؛ این پاسخ کهنه است
       if(!r.ok) throw new Error(errMsg(r, d));
-      if(d.too_small){
-        const m = d.min || {};
-        o.innerHTML = `<b class="v-pos">با این موجودی و ریسک، حجم به یک قرارداد هم نمی‌رسد.</b> کوچک‌ترین معاملهٔ ممکن ${faN(m.contracts)} قرارداد (حدودِ <span class="num">${fmt(m.notional,0)}$</span>) است ` +
-                      `که با خوردنِ حدضرر <b class="dn num">−${fmt(m.loss_at_stop,2)}$</b> یعنی <b>${faN(m.loss_at_stop_pct,2)}٪</b> موجودی را می‌برد، نه ${faN(risk,2)}٪.`;
-      }else{
-        o.innerHTML = `<div class="kv"><span>حجم</span><b>${faN(d.contracts)} قرارداد <small class="mid">(حدودِ <span class="num">${fmt(d.notional,0)}$</span>)</small></b></div>
-          <div class="kv"><span>اهرمِ لازم</span><b><span class="num">${fmt(d.leverage,0)}x</span> <small class="mid">(مارجین <span class="num">${fmt(d.margin,1)}$</span>)</small></b></div>
-          <div class="kv"><span>اگر حدضرر بخورد</span><b><span class="num dn">−${fmt(d.loss_at_stop,2)}$</span> <small class="mid">(${faN(d.loss_at_stop_pct,2)}٪ موجودی)</small></b></div>
-          ${d.liq_before_stop ? `<div class="dd-warn">⛔ با این اهرم قیمتِ لیکوئید پیش از حدضرر می‌رسد. اهرم را کم کنید.</div>` : ""}`;
-      }
+      o.innerHTML = sizeResultHtml(d, risk);
     }catch(e){
       if(seq !== SG_SEQ) return;
       o.innerHTML = `<span class="err">⚠️ حجم حساب نشد: ${esc(e.message)}</span>`;
     }
   }
+}
+
+/* ═══════════ شکستِ روند v1 (prereg_breakout_v1.json) — سفارشِ شرطیِ هر روز، در حالِ آزمون ═══════════ */
+let BK_ERR = null, BK_BUSY = false, BK_SEQ = 0, BK_AT = 0;
+const BK_MAX_AGE_MS = 20 * 60000;                     // پاسخی کهنه‌تر از این مبنای نمایشِ سطح نیست (سرور یا شبکه قطع است)
+const BK_WHY = {both: "هر دو سرِ کانال در یک کندل لمس شد", long: "اول سقفِ ۲۰ روزه لمس شد که خلافِ روند است",
+                short: "اول کفِ ۲۰ روزه لمس شد که خلافِ روند است", risk: "حدضرر کمتر از ۰٫۳٪ می‌شد", busy: "معاملهٔ قبلی هنوز باز بود"};
+function bkFresh(B){ return !!(B && B.actionable && Date.now() - BK_AT < BK_MAX_AGE_MS); }
+function bkBanner(B){
+  const look = (B.looks || [])[0], due = look ? tsFa(look.due_ms, false) : "";
+  const j = (B.judgements || []).slice(-1)[0];
+  const main = B.status === "passed"
+      ? `<div class="sg-banner">✓ این قاعده در آزمونِ رو-به-جلوی ازپیش‌ثبت‌شده <b>قبول</b> شد${j ? ` (میانگین ${bR(j.mean)}، p=${fmt(j.p,3)})` : ""}. ترمز همچنان فعال است.</div>`
+    : B.status === "failed"
+      ? `<div class="sg-banner bad">✗ این قاعده در آزمونِ رو-به-جلوی ازپیش‌ثبت‌شده <b>رد</b> شد${j ? ` (میانگین ${bR(j.mean)})` : ""}. تا یک پیش‌ثبتِ تازه هیچ سطحی پیشنهاد نمی‌شود.</div>`
+      : `<div class="sg-banner warn">🧪 <b>در حالِ آزمون — اثبات‌نشده.</b> بینِ ۲۰۶ روشِ «معاملهٔ همان روز» که روی ۲۰۲۱ تا ۲۰۲۵ آزموده شد این بهترین بود، ولی در دو سالِ دیده‌نشده به معیارِ ازپیش‌تعیین‌شده نرسید: مثبت ماند، نه با اطمینانِ کافی. <b>از هر ۱۰ معامله حدودِ ۷ تا با حدضرر بسته می‌شود</b> و سود از معدود حرکت‌های بزرگ می‌آید. نخستین داوریِ رسمی: ${esc(due)}.</div>`;
+  const errs = Object.entries(B.errors || {}).map(([k, v]) => `<bdi>${esc(k)}: ${esc(v)}</bdi>`).join("؛ ");
+  const stale = bkFresh(B) ? "" :
+    `<div class="sg-banner bad">⚠️ کارنامه به‌روز نیست (آخرین ساخت: ${tsFa(B.built_at, true)})${B.build_error ? ` — <bdi>${esc(B.build_error)}</bdi>` : errs ? ` — ${errs}` : ""}. ` +
+    `تا به‌روز شود هیچ سطحی پیشنهاد نمی‌شود. <button class="btn mini" onclick="loadBreakout(true)">↻ ساختِ دوباره</button></div>`;
+  return main + stale;
+}
+function bkChips(B){
+  const r = B.record || {}, b = B.brake || {};
+  const ci = st => st && st.ci_lo != null && st.ci_hi != null ? `<br><small>بازهٔ ۹۵٪: <bdi dir="ltr">${faS(st.ci_lo,2)}</bdi> تا ${bR(st.ci_hi)}</small>` : "";
+  const dd = bR(-Math.abs(b.drawdown_r || 0), 1), lim = bR(-Math.abs(b.drawdown_limit || 40), 0);
+  const brake = b.code === "failed_test" ? `⛔ <b>خاموش</b> — در آزمونِ رو-به-جلو رد شد`
+    : b.code === "recent_drop" ? `⛔ <b>ترمز: خاموش</b> — میانگینِ ۶۰ معاملهٔ آخر ${bR(b.recent_mean)} است؛ با بهترشدنِ کارنامه خودش برمی‌گردد`
+    : b.code === "drawdown" ? `⛔ <b>ترمز: خاموش</b> — افتِ کارنامه از اوجش ${dd} است (حد ${lim})؛ با برگشتنِ کارنامه خودش برمی‌گردد`
+    : `✓ <b>ترمز باز است</b><br><small>افت از اوج ${dd} (حد ${lim})` +
+      `${b.recent_mean != null ? ` · میانگینِ ۶۰ معاملهٔ آخر ${bR(b.recent_mean)}` : ` · قاعدهٔ «۶۰ معاملهٔ آخر» پس از ۶۰ معامله فعال می‌شود (الان ${faN(b.n || 0)})`}</small>`;
+  return `<div class="sg-chips">
+      <div class="sg-chip"><b>از روزِ ثبت</b> <small class="mid">(۳ دسامبر ۲۰۲۶)</small> · ${sgStats(r.judged)}${ci(r.judged)}<br><small>داوریِ رسمی فقط روی همین معامله‌هاست.</small></div>
+      <div class="sg-chip"><b>نگاهِ اول</b> <small class="mid">(۱ سپتامبر تا ۲ دسامبر ۲۰۲۶)</small> · ${sgStats(r.first_look)}${ci(r.first_look)}<br><small>بازار در این دوره ریخته بود و این پیش از ثبت معلوم بود؛ داوری نمی‌شود.</small></div>
+      <div class="sg-chip${b.muted ? " off" : ""}">${brake}</div>
+    </div>
+    <p class="note" style="margin:-4px 2px 10px">R یعنی مبلغی که با خوردنِ حدضرر از دست می‌رود. این قاعده هدف ندارد: معاملهٔ بازنده حدودِ ۱R می‌بازد، معاملهٔ برنده تا پایانِ روزِ سوم باز می‌ماند و گاهی چند R می‌دهد.</p>`;
+}
+function bkCard(v, i){
+  const armed = v.state === "armed", act = v.side === "long" ? "خرید" : "فروش";
+  const nb = t => `<span style="white-space:nowrap">${t}</span>`;
+  const why = [v.mom_pct != null ? nb(`حرکتِ ۲۸ روزه <bdi dir="ltr">${faS(v.mom_pct,1)}٪</bdi>`) : "",
+               nb(`ماشه: ${v.side === "long" ? "سقفِ" : "کفِ"} ۲۰ روزه`)].filter(Boolean).join(" · ");
+  const head = `<h3><span><bdi>${esc(coinOf(v.sym))}</bdi> — ${sgSideFa(v.side)}</span><span class="sg-tag${armed ? " new" : ""}">${armed ? "سفارشِ شرطی" : "معاملهٔ باز"}</span></h3>`;
+  const stopBox = `<div><small>حدضرر <bdi dir="ltr">−${fmt(v.risk_pct,2)}٪</bdi></small><b class="num dn">${px(v.sl)}</b></div>`;
+  const size = (entry) => `<div class="divider"></div><div class="note" id="bkSize${i}" data-sym="${esc(v.sym)}" data-entry="${entry}" data-sl="${v.sl}">برای حجم، موجودی را بالا وارد کنید.</div>`;
+  if(armed) return `<div class="sg-card ${v.side}">${head}
+    <div class="sg-lv">
+      <div><small>ماشه (ورود)</small><b class="num">${px(v.trigger)}</b></div>
+      ${stopBox}
+      <div><small>فاصله تا ماشه</small><b><bdi dir="ltr">${fmt(v.dist_pct,2)}٪</bdi></b></div>
+    </div>
+    <div class="kv"><span>آخرین قیمت</span><b class="num">${px(v.last)}</b></div>
+    <div class="kv"><span>اعتبار تا</span><b>${tsFa(v.valid_until, true)} <small class="mid">(${leftFa(v.valid_until)} دیگر)</small></b></div>
+    <div class="kv"><span>اگر فعال شد و حدضرر نخورد، بستن در</span><b>${tsFa(v.time_stop_t, true)}</b></div>
+    <div class="note" style="margin:6px 0 2px"><span class="mid">چرا:</span> ${why}</div>
+    <div class="kv"><span>کارمزدِ این معامله</span><b>${v.cost_r != null ? bR(-Math.abs(v.cost_r)) : "—"} <small class="mid">(۰٫۱۴٪ رفت‌وبرگشت)</small></b></div>
+    <p class="note">در کوکوین یک سفارشِ شرطی بگذارید: «اگر قیمت به ماشه رسید، ${act}»، با همین حدضرر. اگر تا پایانِ اعتبار فعال نشد، سطحِ روزِ بعد را جایش بگذارید.</p>
+    ${size(v.trigger)}
+  </div>`;
+  const late = v.chase_ok && v.age_min != null && v.age_min <= 120;
+  return `<div class="sg-card ${v.side} old">${head}
+    <div class="sg-lv">
+      <div><small>ورود</small><b class="num">${px(v.entry)}</b></div>
+      ${stopBox}
+      <div><small>تا این لحظه</small><b class="${cls(v.unrealized_r)}">${v.unrealized_r != null ? bR(v.unrealized_r) : "—"}</b></div>
+    </div>
+    <div class="kv"><span>فعال شد در</span><b>${tsFa(v.entry_t, true)}</b></div>
+    <div class="kv"><span>آخرین قیمت</span><b class="num">${px(v.last)}</b></div>
+    <div class="kv"><span>اگر حدضرر نخورد، بستن در</span><b>${tsFa(v.time_stop_t, true)} <small class="mid">(${leftFa(v.time_stop_t)} دیگر)</small></b></div>
+    <div class="note" style="margin:6px 0 2px"><span class="mid">چرا:</span> ${why}</div>
+    ${late ? `<p class="note">اگر سفارشِ شرطی نداشتید: ورودِ دیرتر فقط تا قیمتِ <span class="num">${px(v.chase_limit)}</span> (یک‌چهارمِ فاصلهٔ حدضرر از ماشه)، دورتر از آن نه.</p>${size(v.last)}`
+           : `<p class="note">اگر در این معامله نیستید، الان وارد نشوید: ورودش گذشته است. حدضرر جابه‌جا نمی‌شود و هدفی در کار نیست.</p>`}
+  </div>`;
+}
+function bkOther(v){
+  const why = v.state === "closed_today" && v.closed ? `نتیجه ${bR(v.closed.net_r)}`
+            : v.state === "flat" ? "حرکتِ ۲۸ روزه صفر است"
+            : v.state === "no_levels" ? "کندلِ روزانهٔ کافی نیامده" : (BK_WHY[v.why] || "");
+  return `<span style="white-space:nowrap"><bdi>${esc(coinOf(v.sym))}</bdi>: ${esc(v.state_fa || v.state)}${why ? ` (${why})` : ""}</span>`;
+}
+function bkTradesHtml(B){
+  const rows = (B.recent_trades || []).slice(0, 25).map(x => `<tr>
+    <td>${tsFa(x.t, true)}</td><td>${esc(coinOf(x.sym))}</td>
+    <td class="${x.side === "long" ? "up" : "dn"}">${x.side === "long" ? "خرید" : "فروش"}</td>
+    <td class="num">${px(x.entry)}</td><td>${x.outcome === "time" ? "زمانی" : "حدضرر"}</td>
+    <td class="${cls(x.net_r)}">${bR(x.net_r)}</td><td>${!x.matured ? "در نوبتِ شمارش" : x.judged ? "داوری" : "نگاهِ اول"}</td></tr>`).join("");
+  return rows ? `<div class="sg-scroll"><table><tr><th>زمانِ ورود</th><th>ارز</th><th>جهت</th><th>ورود</th><th>خروج</th><th>نتیجه</th><th>شمارش</th></tr>${rows}</table></div>` : "";
+}
+function renderBreakout(){
+  const el = $("#bkBody");
+  if(!el) return;
+  const B = window.BK;
+  const retry = `<button class="btn mini" onclick="loadBreakout(true)">↻ تلاشِ دوباره</button>`;
+  if(!B){
+    el.innerHTML = BK_ERR ? `<div class="dm-state err">⚠️ کارنامهٔ شکستِ روند نیامد: ${esc(BK_ERR)}<br>تا نیاید، هیچ سطحی پیشنهاد نمی‌شود.<br>${retry}</div>`
+                          : `<div class="dm-state">در حالِ ساختنِ کارنامهٔ شکستِ روند… <small>(بارِ اول تا یک دقیقه)</small></div>`;
+    setSL("bkMeta", "");
+    return;
+  }
+  const b = B.brake || {}, fresh = bkFresh(B), show = fresh && !b.muted;
+  const views = (B.symbols || []).map(s => ((B.coins || {})[s] || {}).view).filter(Boolean);
+  const live = show ? (B.signals || []) : [];
+  const rest = show ? views.filter(v => v.state !== "armed" && v.state !== "in_trade") : [];
+  let bal = "", risk = "1";
+  try{ bal = localStorage.dBal || ""; risk = localStorage.dRisk || "1"; }catch(e){}
+  const cards = live.length
+    ? `<div class="sg-cards">${live.map((v, i) => bkCard(v, i)).join("")}</div>`
+    : `<div class="sg-empty">${!fresh ? "—" : b.muted ? "ترمز خاموش است؛ تا برنگردد هیچ سطحی پیشنهاد نمی‌شود." : "امروز برای هیچ ارزی سطحِ فعال یا معاملهٔ بازی نیست."}</div>`;
+  const others = rest.length ? `<p class="note" style="margin-top:8px">بقیهٔ ارزها امروز: ${rest.map(bkOther).join(" · ")}</p>` : "";
+  const r = B.record || {}, pend = r.pending || 0;
+  const more = `<details class="sg-more"><summary>آخرین معامله‌ها، شواهد و روشِ کار</summary>
+      ${bkTradesHtml(B)}
+      <p>قاعده: هر روز از کندل‌های روزانهٔ قبل سه چیز ساخته می‌شود: سقف و کفِ ۲۰ روزه، میانگینِ دامنهٔ ۱۴ روز و جهتِ حرکتِ ۲۸ روزه. اگر حرکتِ ۲۸ روزه مثبت است، خرید وقتی قیمت به سقفِ ۲۰ روزه برسد؛ اگر منفی است، فروش وقتی به کفِ ۲۰ روزه برسد. اگر همان روز اول سرِ دیگرِ کانال لمس شود، آن روز معامله‌ای نیست. حدضرر نصفِ میانگینِ دامنه از ورود است و جابه‌جا نمی‌شود. هدف ندارد: اگر حدضرر نخورد، معامله در پایانِ روزِ سوم پس از روزِ ورود بسته می‌شود. کارمزدِ رفت‌وبرگشت ${faN(B.cost_pct,2)}٪.</p>
+      <p>شواهد: در ۲۰۲۱ تا ۲۰۲۳ که قاعده در آن انتخاب شد میانگین ${bR(0.544)} بود. در ۲۰۲۴ و ۲۰۲۵ که دیده نشده بود ${bR(0.293)} شد و به معیارِ ازپیش‌تعیین‌شده نرسید. روی ۱۰ ارزِ دیگر در همان دو سال ${bR(0.083)} بود. ۶۸٪ معامله‌ها حدضرر خوردند و بدونِ ۵٪ بهترین معامله‌ها میانگین منفی است؛ یعنی جاانداختنِ چند معاملهٔ بزرگ کلِ سود را می‌برد. رشته‌های ۲۰ تا ۳۰ باختِ پیاپی در گذشته بوده است.</p>
+      <p>حساب: با ریسکِ ۱٪ در هر معامله، حساب در ۲۰۲۴ و ۲۰۲۵ حدودِ ۲٫۳ برابر شد ولی در راه ۲۹٪ افت کرد؛ با ریسکِ ۲٪ افت به ۵۰٪ رسید. ریسکِ بیشتر از ۱٪ پیشنهاد نمی‌شود. فاندینگِ فیوچرز در کارنامه نیست؛ در گذشته حدودِ ${bR(0.03)} از هر معامله کم می‌کرد.</p>
+      <p>شمارش: معامله وقتی شمرده می‌شود که پایانِ روزِ سومش گذشته باشد${pend ? ` (الان ${faN(pend)} معاملهٔ بسته‌شده در نوبتِ شمارش است)` : ""}. کندل‌ها: اسپاتِ بایننس؛ شما روی فیوچرزِ کوکوین معامله می‌کنید و قیمتِ پرشدن کمی فرق دارد.</p>
+      <p>ترمز: اگر میانگینِ ۶۰ معاملهٔ آخر زیرِ ${bR(-0.30)} برود، یا کارنامه ${bR(40, 0).replace("+", "")} از اوجش پایین بیاید، هیچ سطحی پیشنهاد نمی‌شود تا کارنامه برگردد. داوریِ رسمی در دو نوبت است: ${(B.looks || []).map(l => tsFa(l.due_ms, false)).join(" و ")}.</p></details>`;
+  el.innerHTML = bkBanner(B) + bkChips(B) +
+    `<div class="sg-sizebar"><span>🧮 حجم برای فیوچرزِ کوکوین:</span>
+       <label>موجودی (USDT) <input id="bkBal" class="cfgin" type="number" min="1" step="10" value="${esc(bal)}" placeholder="مثلاً ۱۰۰" onchange="bkSizeAll()"></label>
+       <label>ریسکِ هر معامله (٪) <input id="bkRisk" class="cfgin" type="number" min="0.05" max="5" step="0.05" value="${esc(risk)}" style="width:70px" onchange="bkSizeAll()"></label>
+       <small>ریسک یعنی مبلغی که با خوردنِ حدضرر از دست می‌رود؛ بیشتر از ۱٪ پیشنهاد نمی‌شود.</small></div>` +
+    cards + others + more;
+  setSL("bkMeta", `به‌روزرسانی: ${tsFa(B.built_at, true)}`);
+  bkSizeAll();
+}
+async function bkSizeAll(){
+  const seq = ++BK_SEQ;
+  const bal = parseFloat(($("#bkBal")||{}).value), risk = parseFloat(($("#bkRisk")||{}).value);
+  try{ localStorage.dBal = isFinite(bal) ? String(bal) : ""; if(isFinite(risk)) localStorage.dRisk = String(risk); }catch(e){}
+  sizeMirror("#bkBal", "#bkRisk", "#sgBal", "#sgRisk", () => sgSizeAll());
+  const outs = Array.from(document.querySelectorAll('[id^="bkSize"]'));
+  if(!(bal > 0) || !(risk > 0)){
+    outs.forEach(o => { o.innerHTML = `برای حجم، موجودی و ریسک را بالا وارد کنید.`; });
+    return;
+  }
+  for(const o of outs){
+    o.innerHTML = `<span class="mid">در حالِ محاسبهٔ حجم…</span>`;
+    try{
+      const {r, d} = await jfetch("/api/signals/size", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({sym: o.dataset.sym, balance: bal, risk_pct: risk, entry: Number(o.dataset.entry), stop: Number(o.dataset.sl)})});
+      if(seq !== BK_SEQ) return;
+      if(!r.ok) throw new Error(errMsg(r, d));
+      o.innerHTML = sizeResultHtml(d, risk);
+    }catch(e){
+      if(seq !== BK_SEQ) return;
+      o.innerHTML = `<span class="err">⚠️ حجم حساب نشد: ${esc(e.message)}</span>`;
+    }
+  }
+}
+async function loadBreakout(force){
+  if(BK_BUSY && force !== true) return;
+  BK_BUSY = true;
+  try{
+    const {r, d} = await jfetch("/api/breakout" + (force === true ? "?force=true" : ""), {cache:"no-store"}, 180000);
+    if(r.status === 404) throw new Error("سرویسِ شکستِ روند (/api/breakout) هنوز روی سرور فعال نیست — سرور را به‌روز و دوباره راه‌اندازی کنید");
+    if(!r.ok) throw new Error(errMsg(r, d));
+    if(!d || typeof d.record !== "object" || !d.record) throw new Error("پاسخِ سرور شکلِ مورد انتظار را ندارد");
+    window.BK = d; BK_ERR = null; BK_AT = Date.now();
+  }catch(e){
+    if(e.message !== ABORTED) BK_ERR = e.message;
+  }finally{
+    BK_BUSY = false;
+  }
+  renderBreakout();
 }
 async function loadSignals(force){
   if(SIG_BUSY && force !== true) return;
@@ -2735,7 +2918,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape"){ closeDrawer(); closeSettings(); closeTModal(); closeDecision(); }
 });
 
-loadVersion(); loadGateBanner(); loadMomentum(); loadTrendBanner(); loadSignals(); loadDecisions(); loadOverview(); loadPositions(); loadConfig(false); loadEngineCred(); loadCalibBanner(); loadEdgeHealth(); loadBot();
+loadVersion(); loadGateBanner(); loadMomentum(); loadTrendBanner(); loadBreakout(); loadSignals(); loadDecisions(); loadOverview(); loadPositions(); loadConfig(false); loadEngineCred(); loadCalibBanner(); loadEdgeHealth(); loadBot();
 // هر رفرش اگر دورِ قبلش هنوز تمام نشده رد می‌شود؛ همهٔ درخواست‌ها مهلتِ ۲۵ ثانیه‌ای دارند
 every(60000, "gate", loadGateBanner);
 every(60000, "trend", loadTrendBanner);
@@ -2743,6 +2926,7 @@ every(600000, "mom", loadMomentum);     // قیمتِ زندهٔ سیگنال‌
 every(6000, "bot", loadBot);
 setInterval(() => loadDecisions(), 60000);   // گاردِ «در راه» درونِ خودِ تابع
 setInterval(() => loadSignals(), 60000);     // سرور فقط با بسته‌شدنِ کندلِ ۴h/1d از نو می‌سازد؛ این فقط کش را می‌خواند
+setInterval(() => loadBreakout(), 60000);    // سرور با بسته‌شدنِ هر کندلِ ۵ دقیقه از نو می‌سازد؛ این هم فقط کش را می‌خواند
 setInterval(() => loadOverview(), 60000);    // همین‌طور
 every(30000, "pos", loadPositions);
 every(60000, "cfg", () => loadConfig(false));

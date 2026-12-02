@@ -76,6 +76,19 @@ Rule A, `daytrade_search_20261202_robustness.txt` and `_detail.txt`:
 author already knew that 2026-09..11 contained a sharp fall, that window is shown but excluded from the judgement;
 the judged record starts 2026-12-03.
 
+## After the registration (2026-12-02, 21:08 UTC)
+
+- `bot/breakout.py` was written after the registration and reproduces the search engine's rule A on the design data:
+  2,625 of 2,626 trades over the 15 coins are identical in entry bar, exit bar and R. The one difference
+  (DOGE, 2021-09-24) is a stop that falls exactly on a price tick, where the two ways of summing the ATR differ in
+  the 16th digit and the exit lands one 5m bar apart at the same price.
+- First look, run once (`breakout_forward_20261202_211750.json`): 2026-09-01..2026-12-02, 45 trades, +0.293R
+  (week-clustered 95% interval -0.49..+1.08), 37.8% winners, shorts 34 at +0.36R and longs 11 at +0.09R;
+  +0.258R after settled KuCoin funding; +0.188R at 0.30% cost. As registered, this window is not judged: the fall
+  of October and November was known before the registration.
+- The 5m bars fetched from the API for October 2026 equal the public archive bar for bar (BTC, SOL, TRX), and seven
+  of the 45 trades recomputed with plain loops match.
+
 ## Reproduce
 
 ```
