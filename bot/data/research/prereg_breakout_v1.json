@@ -1,0 +1,64 @@
+{
+ "title": "Trend breakout v1: 20-day channel breakout by stop order, aligned with the coin's 28-day trend, stop 0.5 ATR, time exit at the end of the third day after entry",
+ "registered_at_utc": "2026-12-02",
+ "user_context": "The user trades BTC, ETH, BNB, SOL and TRX by hand on KuCoin futures with about 100 USD. After signal v3 showed no fresh signal for days the user asked for a harder search for signals with which a profit of at least 5% can be taken within a day.",
+ "why": "A search of 206 pre-specified day-trade variants in six families on 5m bars of 2021-2025 (daytrade_search_20261202.md) found that every family that opens and closes within the day loses or is flat after the 0.14% cost, and that one family does not: breakouts of a multi-day channel in the direction of the 28-day trend. This file registers the best variant of that family, by the discovery ranking, for a forward test.",
+ "status_of_evidence": "NOT CONFIRMED. The variant was first in discovery (2021-01-30..2023-12-31: n=542, +0.544R, week-clustered t 2.94). On the validation years it kept its sign but did not reach the bar fixed in advance (2024-01-01..2025-12-28: n=352, +0.293R, t 1.72; bar 2.33). On ten other coins, unchanged, it gave +0.083R in 2024-25 (t 0.55); pooled over 15 coins +0.156R (t 1.12). The whole profit sits in the best 5% of trades. This registration is a test of a hypothesis, not a claim.",
+ "state_at_registration": {
+  "no_2026_bar": "The search read Binance spot 5m bars up to 2025-12-31 23:55 UTC only. No bar that opened on or after 2026-01-01 was read for it, and no statistic of this rule or of any of the 206 variants has been computed on any such bar.",
+  "what_the_author_knows_of_the_forward_window": "From the signal v3 work of 2026-11-25 the author knows that the market fell sharply in October and November 2026 (BTC from about 84k to about 59k), that on 2026-11-25 the 28-day change of the five coins was between -7% and -29%, and the v3 results on 4h and 1d bars for 2026-09-01..2026-11-25. A rule that sells breakdowns in a downtrend is therefore expected to look good on 2026-09-01..2026-12-02. That window is replayed and shown, and it feeds the brake, but it is excluded from the judgement below.",
+  "code": "tools/daytrade_search/ existed and had been run only on bars up to 2025-12-31. bot/breakout.py did not exist."
+ },
+ "spec": {
+  "implementation": "bot/breakout.py, written after this file. It must reproduce tools/daytrade_search/dtlib.py for the variant id 'F2|ch=20|f=0.5|tp=None|exit=D3|trend=with' trade for trade; a test pins that.",
+  "coins": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "TRXUSDT"
+  ],
+  "day": "UTC day d, 00:00 to 24:00.",
+  "levels": "From the closed daily bars before day d. ATR = mean true range of days d-14..d-1 (true range uses the previous close). Trend = sign of (close of d-1 minus close of d-29). HH = highest high of days d-20..d-1. LL = lowest low of days d-20..d-1.",
+  "arming": "Trend up: a buy stop at HH. Trend down: a sell stop at LL. Trend zero: nothing. Only the first touch of either channel side on day d counts: if the side against the trend is touched first, or both sides are touched in the same 5m bar, there is no trade that day.",
+  "entry": "The first 5m bar of day d whose high is at or above HH (long) or whose low is at or below LL (short). Entry price = max(HH, bar open) for a long, min(LL, bar open) for a short. At most one entry per coin per day. No entry while an earlier trade of this rule on the same coin is open (its exit bar is at or after the entry bar). No entry if the stop is closer than 0.30% of the entry price.",
+  "stop": "Entry minus 0.5 x ATR for a long, plus 0.5 x ATR for a short. It does not move.",
+  "exit": "The first 5m bar from the entry bar on whose low is at or below the stop (long) or whose high is at or above it (short): fill at the stop, or at the bar's open when a later bar opens beyond the stop. The entry bar's adverse extreme counts against the trade. Otherwise the close of the last 5m bar of day d+3. There is no profit target.",
+  "cost": "0.14% of notional per round trip (KuCoin futures taker 0.06% x 2 + 0.02% slippage). Funding is not in the primary record.",
+  "r": "net % = side x (exit - entry) / entry x 100 - 0.14. R = net % / (|entry - stop| / entry x 100)."
+ },
+ "data": {
+  "venue": "Closed Binance spot klines (data-api.binance.vision /api/v3/klines; the public spot archive holds the same bars): 1d bars for the levels, 5m bars for the path.",
+  "missing_bars": "A missing 5m bar is carried flat at the previous close, as in the search.",
+  "t0": "2026-09-01 00:00 UTC = 1788220800000 ms: the first entry day of the replay. Its levels need the daily bars from 2026-08-03 on."
+ },
+ "sealed_holdout": "2026-01-01..2026-08-31 stays sealed. Daily bars of August 2026 are read only to form the levels of the first forward days; no entry is replayed on any day before t0.",
+ "forward_record": "A trade is counted once it has matured: the end of its day d+3 has passed, whether it stopped earlier or not. Counting stopped trades before the trades opened on the same days could have run to their time exit would tilt the record toward losers.",
+ "judged_window": "Entry days on or after 2026-12-03 (the first UTC day after this file was pushed). The replay from t0 to 2026-12-02 is the first look; it is reported and shown separately and is not judged.",
+ "endpoint": "Mean net R per matured trade, the five coins pooled, for entry days in [2026-12-03, cutoff).",
+ "test": "One-sided weekly-block bootstrap of that mean: blocks are UTC calendar weeks starting Monday 00:00, assigned by entry time; weeks without a trade are blocks; a replicate without any trade counts as not above zero; 10000 replicates, seed 20261202. The same procedure as signal_v3.bootstrap.",
+ "judgement": {
+  "look_1": "Entry days in [2026-12-03, 2027-12-03). Computed once, at the first build of the record on or after 2027-12-10. PASS if the mean is above 0 and p <= 0.01. FAIL if the mean is at or below 0. Otherwise the test continues.",
+  "look_2": "Only if look 1 neither passed nor failed. Entry days in [2026-12-03, 2028-12-03), computed once at the first build on or after 2028-12-10. PASS if the mean is above 0 and p <= 0.04, else FAIL.",
+  "error_rate": "0.01 + 0.04 keeps the chance of a false PASS at or below 5% over both looks.",
+  "power": "Low, and stated so on purpose. In 2024-25 the rule made about 176 trades a year with a week-clustered standard error of about 0.24R for one year's mean. If the true edge is the +0.27R seen there after funding, look 1 passes with a chance of about 11% and the test passes by look 2 with about 45%; look 1 ends the test wrongly (mean at or below 0) with about 13%. A rule whose profit is a few trades a year cannot be confirmed quickly.",
+  "record": "Each judgement is appended once to bot/data/breakout_judgement.jsonl and is final."
+ },
+ "first_look": "The replay from t0 to the registration date is computed right after this file is pushed and saved as bot/data/research/breakout_forward_<UTC>.json.",
+ "brake": {
+  "unit": "All matured trades of the five coins since t0, ordered by exit time (ties: entry time, then coin order above).",
+  "rule": "The rule is muted while either holds: (1) there are at least 60 matured trades and the mean net R of the latest 60 is below -0.30; (2) the running sum of net R is 40R or more below its highest value so far (the highest value counts from 0).",
+  "calibration": "On the five coins over 2021-25, (1) held 5% of the time and (2) never (deepest drawdown 35R before funding). On the ten other coins, where the rule is much weaker, (1) held 15% of the time and (2) 47%.",
+  "effect": "While muted no armed level and no open trade is shown as a call. The replay keeps simulating every trade, so the record continues and the brake can lift.",
+  "after_judgement": "After a final FAIL the rule stays muted until a new pre-registration. After a PASS it is labelled as passed and the brake still applies."
+ },
+ "display_policy": "Armed levels and open trades are shown only when the record is complete and current and the rule is not muted, always labelled as under test and unproven, with the share of losing trades stated. Nothing here changes the signal v3 panel or the status matrix.",
+ "reported_only": [
+  "each coin, longs and shorts separately",
+  "the first look 2026-09-01..2026-12-02",
+  "the mean after funding, when the settled funding of the trade's coin is available",
+  "the same trades at 0.20% and 0.30% cost"
+ ],
+ "authority": "The rule never writes gates.json and is never read by the autotrader. A PASS is a label; it places no order.",
+ "no_changes_after_seeing_results": "Everything above is fixed. A different channel, stop, exit, side, filter or coin list needs its own pre-registration and its own forward window."
+}

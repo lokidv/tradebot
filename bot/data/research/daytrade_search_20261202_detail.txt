@@ -1,0 +1,38 @@
+========= A (hold to end of day+3)
+--- 2021-2023 discovery: n=542 (15.5 per month over five coins)
+    mean R: before funding +0.544 (t_wk +2.94) | after funding +0.501 (t_wk +2.73) | funding per trade +0.172% (long +0.149%, short +0.213%)
+    outcome: stop 68% | time exit 32% | winners 30% | mean winner +11.41% | mean loser -3.15% | stop distance 2.98% | hold 41h (winners 85h)
+    share of trades with net move >= : +2.5%: 25.8% | +5%: 22.0% | +10%: 11.8% | +20%: 3.9% | best +68.2% | in R: >=2R 21.8%, >=5R 9.4%, >=10R 1.7%
+    after funding by coin: {'BTC': 0.31, 'ETH': 0.4, 'BNB': 1.02, 'SOL': 0.77, 'TRX': 0.01} | by year: {2021: 0.51, 2022: 0.35, 2023: 0.62} | long +0.599 short +0.325
+    account: worst run of losers 17 | deepest drawdown 39.8R | risk 1%: x11.92 in 2.9y (+134%/yr), max drawdown 34%, months up 17/35, worst month -14%, days >=+5% of account: 41, days <=-5%: 0 | risk 2%: x92.46 in 2.9y (+372%/yr), max drawdown 57%, months up 17/35, worst month -27%, days >=+5% of account: 73, days <=-5%: 22 | 
+--- 2024-2025 validation: n=352 (14.7 per month over five coins)
+    mean R: before funding +0.293 (t_wk +1.72) | after funding +0.271 (t_wk +1.60) | funding per trade +0.040% (long +0.058%, short +0.006%)
+    outcome: stop 68% | time exit 32% | winners 30% | mean winner +6.47% | mean loser -2.32% | stop distance 2.17% | hold 41h (winners 85h)
+    share of trades with net move >= : +2.5%: 23.3% | +5%: 14.5% | +10%: 5.4% | +20%: 0.9% | best +44.1% | in R: >=2R 19.9%, >=5R 6.0%, >=10R 1.1%
+    after funding by coin: {'BTC': 0.14, 'ETH': 0.54, 'BNB': 0.33, 'SOL': 0.01, 'TRX': 0.39} | by year: {2024: 0.39, 2025: 0.14} | long +0.413 short +0.007
+    account: worst run of losers 32 | deepest drawdown 33.8R | risk 1%: x2.31 in 2.0y (+52%/yr), max drawdown 29%, months up 14/24, worst month -14%, days >=+5% of account: 21, days <=-5%: 0 | risk 2%: x4.29 in 2.0y (+108%/yr), max drawdown 50%, months up 14/24, worst month -28%, days >=+5% of account: 42, days <=-5%: 8 | 
+--- 2021-2025 all: n=894 (15.2 per month over five coins)
+    mean R: before funding +0.445 (t_wk +3.38) | after funding +0.411 (t_wk +3.15) | funding per trade +0.120% (long +0.113%, short +0.133%)
+    outcome: stop 68% | time exit 32% | winners 30% | mean winner +9.47% | mean loser -2.82% | stop distance 2.66% | hold 41h (winners 85h)
+    share of trades with net move >= : +2.5%: 24.8% | +5%: 19.0% | +10%: 9.3% | +20%: 2.7% | best +68.2% | in R: >=2R 21.0%, >=5R 8.1%, >=10R 1.5%
+    after funding by coin: {'BTC': 0.24, 'ETH': 0.45, 'BNB': 0.76, 'SOL': 0.47, 'TRX': 0.16} | by year: {2021: 0.51, 2022: 0.35, 2023: 0.62, 2024: 0.39, 2025: 0.14} | long +0.525 short +0.202
+    account: worst run of losers 32 | deepest drawdown 39.8R | risk 1%: x27.50 in 4.9y (+96%/yr), max drawdown 34%, months up 31/59, worst month -14%, days >=+5% of account: 62, days <=-5%: 0 | risk 2%: x396.30 in 4.9y (+238%/yr), max drawdown 57%, months up 31/59, worst month -28%, days >=+5% of account: 115, days <=-5%: 30 | 
+========= B (exit end of entry day)
+--- 2021-2023 discovery: n=935 (26.7 per month over five coins)
+    mean R: before funding +0.195 (t_wk +2.73) | after funding +0.183 (t_wk +2.60) | funding per trade +0.040% (long +0.042%, short +0.037%)
+    outcome: stop 39% | time exit 61% | winners 44% | mean winner +4.40% | mean loser -2.54% | stop distance 3.01% | hold 11h (winners 15h)
+    share of trades with net move >= : +2.5%: 22.7% | +5%: 13.2% | +10%: 4.3% | +20%: 0.9% | best +65.6% | in R: >=2R 11.7%, >=5R 1.7%, >=10R 0.1%
+    after funding by coin: {'BTC': 0.09, 'ETH': 0.05, 'BNB': 0.38, 'SOL': 0.3, 'TRX': 0.09} | by year: {2021: 0.23, 2022: 0.03, 2023: 0.29} | long +0.205 short +0.144
+    account: worst run of losers 14 | deepest drawdown 25.5R | risk 1%: x4.93 in 2.9y (+73%/yr), max drawdown 23%, months up 21/35, worst month -12%, days >=+5% of account: 19, days <=-5%: 2 | risk 2%: x19.33 in 2.9y (+176%/yr), max drawdown 42%, months up 21/35, worst month -23%, days >=+5% of account: 49, days <=-5%: 21 | 
+--- 2024-2025 validation: n=605 (25.3 per month over five coins)
+    mean R: before funding +0.141 (t_wk +1.57) | after funding +0.133 (t_wk +1.49) | funding per trade +0.014% (long +0.018%, short +0.004%)
+    outcome: stop 40% | time exit 60% | winners 42% | mean winner +2.89% | mean loser -1.88% | stop distance 2.17% | hold 11h (winners 15h)
+    share of trades with net move >= : +2.5%: 15.5% | +5%: 6.4% | +10%: 1.0% | +20%: 0.2% | best +92.5% | in R: >=2R 8.8%, >=5R 1.5%, >=10R 0.3%
+    after funding by coin: {'BTC': -0.05, 'ETH': 0.12, 'BNB': 0.23, 'SOL': -0.06, 'TRX': 0.5} | by year: {2024: 0.19, 2025: 0.07} | long +0.195 short +0.000
+    account: worst run of losers 16 | deepest drawdown 21.3R | risk 1%: x1.98 in 2.0y (+41%/yr), max drawdown 19%, months up 12/24, worst month -8%, days >=+5% of account: 10, days <=-5%: 1 | risk 2%: x3.20 in 2.0y (+79%/yr), max drawdown 35%, months up 12/24, worst month -17%, days >=+5% of account: 34, days <=-5%: 9 | 
+--- 2021-2025 all: n=1540 (26.1 per month over five coins)
+    mean R: before funding +0.173 (t_wk +3.10) | after funding +0.164 (t_wk +2.94) | funding per trade +0.030% (long +0.032%, short +0.025%)
+    outcome: stop 39% | time exit 61% | winners 43% | mean winner +3.82% | mean loser -2.28% | stop distance 2.68% | hold 11h (winners 15h)
+    share of trades with net move >= : +2.5%: 19.9% | +5%: 10.5% | +10%: 3.0% | +20%: 0.6% | best +92.5% | in R: >=2R 10.5%, >=5R 1.6%, >=10R 0.2%
+    after funding by coin: {'BTC': 0.03, 'ETH': 0.08, 'BNB': 0.32, 'SOL': 0.16, 'TRX': 0.27} | by year: {2021: 0.23, 2022: 0.03, 2023: 0.29, 2024: 0.19, 2025: 0.07} | long +0.201 short +0.091
+    account: worst run of losers 16 | deepest drawdown 25.5R | risk 1%: x9.75 in 4.9y (+59%/yr), max drawdown 23%, months up 33/59, worst month -12%, days >=+5% of account: 29, days <=-5%: 3 | risk 2%: x61.79 in 4.9y (+132%/yr), max drawdown 42%, months up 33/59, worst month -23%, days >=+5% of account: 83, days <=-5%: 30 | 

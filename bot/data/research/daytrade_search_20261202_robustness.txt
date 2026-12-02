@@ -1,0 +1,36 @@
+=== A = exit end of day+3
+five coins 2021-23                 n=  542 meanR=+0.544 median=-1.04 win=30.4% net=+1.40% stop=2.98% t_wk=+2.94 coins+=5/5 | long +0.642 (n=348) short +0.368 | without top1%: +0.409, without top5%: +0.043
+five coins 2024-25                 n=  352 meanR=+0.293 median=-1.05 win=30.1% net=+0.34% stop=2.17% t_wk=+1.72 coins+=5/5 | long +0.443 (n=229) short +0.014 | without top1%: +0.157, without top5%: -0.133
+five coins all                     n=  894 meanR=+0.445 median=-1.05 win=30.3% net=+0.98% stop=2.66% t_wk=+3.38 coins+=5/5 | long +0.563 (n=577) short +0.231 | without top1%: +0.307, without top5%: -0.033
+TEN OTHER coins 2021-23            n= 1067 meanR=+0.223 median=-1.04 win=24.1% net=+0.65% stop=3.57% t_wk=+1.45 coins+=7/10 | long +0.263 (n=598) short +0.172 | without top1%: -0.018, without top5%: -0.355
+      by coin: {'XRP': 0.38, 'ADA': 0.42, 'DOGE': 0.9, 'LTC': -0.17, 'LINK': -0.19, 'DOT': 0.0, 'BCH': 0.12, 'AVAX': 0.52, 'ATOM': -0.24, 'ETC': 0.82} | by year: {2021: 0.58, 2022: 0.18, 2023: -0.04}
+TEN OTHER coins 2024-25            n=  666 meanR=+0.083 median=-1.04 win=25.1% net=+0.19% stop=3.16% t_wk=+0.55 coins+=6/10 | long +0.242 (n=346) short -0.089 | without top1%: -0.065, without top5%: -0.359
+      by coin: {'XRP': 0.4, 'ADA': 0.26, 'DOGE': 1.09, 'LTC': -0.32, 'LINK': 0.07, 'DOT': -0.16, 'BCH': -0.31, 'AVAX': 0.07, 'ATOM': 0.04, 'ETC': -0.04} | by year: {2024: 0.16, 2025: -0.01}
+TEN OTHER coins all                n= 1733 meanR=+0.169 median=-1.04 win=24.5% net=+0.47% stop=3.41% t_wk=+1.52 coins+=5/10 | long +0.255 (n=944) short +0.066 | without top1%: -0.047, without top5%: -0.358
+   five coins, cost 0.20%: 2021-23 +0.517 | 2024-25 +0.259 | others 2024-25 +0.062
+   five coins, cost 0.30%: 2021-23 +0.472 | 2024-25 +0.203 | others 2024-25 +0.028
+   five coins, cost 0.40%: 2021-23 +0.427 | 2024-25 +0.147 | others 2024-25 -0.007
+  late entry, five coins 2021-23   n=  548 meanR=+0.445 median=-1.04 win=28.8% net=+1.06% stop=2.98% t_wk=+2.57 coins+=5/5 | long +0.547 (n=351) short +0.263 | without top1%: +0.316, without top5%: -0.036
+  late entry, ten others 2021-23   n= 1073 meanR=+0.178 median=-1.04 win=22.7% net=+0.49% stop=3.59% t_wk=+1.20 coins+=7/10 | long +0.211 (n=605) short +0.135 | without top1%: -0.060, without top5%: -0.400
+  late entry, five coins 2024-25   n=  347 meanR=+0.305 median=-1.05 win=30.8% net=+0.34% stop=2.18% t_wk=+1.82 coins+=4/5 | long +0.412 (n=228) short +0.098 | without top1%: +0.168, without top5%: -0.108
+  late entry, ten others 2024-25   n=  666 meanR=+0.060 median=-1.04 win=25.2% net=+0.14% stop=3.16% t_wk=+0.39 coins+=5/10 | long +0.202 (n=346) short -0.093 | without top1%: -0.087, without top5%: -0.376
+  no trend filter, five 2021-23    n=  638 meanR=+0.394 median=-1.04 win=28.2% net=+0.93% stop=2.96% t_wk=+2.44 coins+=5/5 | long +0.507 (n=394) short +0.211 | without top1%: +0.247, without top5%: -0.089
+  no trend filter, five 2024-25    n=  414 meanR=+0.227 median=-1.05 win=29.7% net=+0.22% stop=2.15% t_wk=+1.39 coins+=4/5 | long +0.399 (n=255) short -0.049 | without top1%: +0.085, without top5%: -0.183
+=== B = exit end of entry day
+five coins 2021-23                 n=  935 meanR=+0.195 median=-0.26 win=44.1% net=+0.55% stop=3.01% t_wk=+2.73 coins+=5/5 | long +0.217 (n=609) short +0.153 | without top1%: +0.114, without top5%: -0.056
+five coins 2024-25                 n=  605 meanR=+0.141 median=-0.24 win=42.1% net=+0.15% stop=2.17% t_wk=+1.57 coins+=3/5 | long +0.204 (n=414) short +0.004 | without top1%: +0.011, without top5%: -0.145
+five coins all                     n= 1540 meanR=+0.173 median=-0.25 win=43.3% net=+0.39% stop=2.68% t_wk=+3.10 coins+=5/5 | long +0.212 (n=1023) short +0.098 | without top1%: +0.073, without top5%: -0.094
+TEN OTHER coins 2021-23            n= 1684 meanR=+0.009 median=-0.54 win=37.8% net=-0.01% stop=3.63% t_wk=+0.16 coins+=5/10 | long +0.007 (n=927) short +0.012 | without top1%: -0.076, without top5%: -0.252
+      by coin: {'XRP': 0.24, 'ADA': 0.06, 'DOGE': 0.27, 'LTC': -0.13, 'LINK': -0.19, 'DOT': -0.08, 'BCH': -0.01, 'AVAX': 0.12, 'ATOM': -0.18, 'ETC': 0.19} | by year: {2021: 0.16, 2022: -0.03, 2023: -0.1}
+TEN OTHER coins 2024-25            n= 1019 meanR=+0.043 median=-0.37 win=39.2% net=+0.04% stop=3.22% t_wk=+0.55 coins+=6/10 | long +0.091 (n=537) short -0.011 | without top1%: -0.040, without top5%: -0.198
+      by coin: {'XRP': 0.15, 'ADA': 0.14, 'DOGE': 0.27, 'LTC': -0.09, 'LINK': -0.05, 'DOT': -0.04, 'BCH': 0.03, 'AVAX': 0.06, 'ATOM': 0.06, 'ETC': -0.06} | by year: {2024: 0.09, 2025: -0.01}
+TEN OTHER coins all                n= 2703 meanR=+0.022 median=-0.48 win=38.3% net=+0.01% stop=3.48% t_wk=+0.48 coins+=6/10 | long +0.038 (n=1464) short +0.003 | without top1%: -0.065, without top5%: -0.233
+   five coins, cost 0.20%: 2021-23 +0.168 | 2024-25 +0.107 | others 2024-25 +0.022
+   five coins, cost 0.30%: 2021-23 +0.125 | 2024-25 +0.051 | others 2024-25 -0.012
+   five coins, cost 0.40%: 2021-23 +0.081 | 2024-25 -0.006 | others 2024-25 -0.046
+  late entry, five coins 2021-23   n=  935 meanR=+0.112 median=-0.29 win=41.6% net=+0.33% stop=3.01% t_wk=+1.80 coins+=4/5 | long +0.135 (n=609) short +0.070 | without top1%: +0.033, without top5%: -0.131
+  late entry, ten others 2021-23   n= 1684 meanR=-0.028 median=-0.56 win=36.5% net=-0.16% stop=3.63% t_wk=-0.54 coins+=6/10 | long -0.037 (n=927) short -0.017 | without top1%: -0.110, without top5%: -0.283
+  late entry, five coins 2024-25   n=  605 meanR=+0.103 median=-0.32 win=40.5% net=+0.06% stop=2.17% t_wk=+1.16 coins+=3/5 | long +0.164 (n=414) short -0.028 | without top1%: -0.026, without top5%: -0.184
+  late entry, ten others 2024-25   n= 1018 meanR=+0.028 median=-0.34 win=38.9% net=+0.00% stop=3.22% t_wk=+0.38 coins+=4/10 | long +0.082 (n=536) short -0.032 | without top1%: -0.053, without top5%: -0.206
+  no trend filter, five 2021-23    n= 1071 meanR=+0.141 median=-0.30 win=42.5% net=+0.41% stop=2.99% t_wk=+2.16 coins+=5/5 | long +0.158 (n=676) short +0.112 | without top1%: +0.064, without top5%: -0.104
+  no trend filter, five 2024-25    n=  720 meanR=+0.128 median=-0.20 win=43.2% net=+0.12% stop=2.15% t_wk=+1.58 coins+=3/5 | long +0.184 (n=470) short +0.022 | without top1%: +0.011, without top5%: -0.136
